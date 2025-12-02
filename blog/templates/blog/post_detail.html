@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <article class="mb-5">
+        <h1>{{ post.title }}</h1>
+        <p class="text-muted">{{ post.created_at }}</p>
+        <div class="fs-5">
+            {{ post.content|linebreaks }}
+        </div>
+    </article>
+
+    <hr>
+
+    <section>
+        <h4>Comments ({{ comments.count }})</h4>
+        
+        <!-- Requirement: Add a form to submit a comment -->
+        {% if user.is_authenticated %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <!-- Display non-field errors (duplicate warning will show here) -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            {{ form.text.label_tag }}
+                            {{ form.text }}
+                            <!-- Display field errors -->
+                            {% if form.text.errors %}
+                                <div class="text-danger">{{ form.text.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p><a href="{% url 'login' %}?next={{ request.path }}">Login</a> to leave a comment.</p>
+        {% endif %}
+
+        <!-- Requirement: Show comments under each post -->
+        {% for comment in comments %}
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <h6 class="card-subtitle mb-2 text-muted">{{ comment.author.username }} - {{ comment.created_at|timesince }} ago</h6>
+                    <p class="card-text">{{ comment.text }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <p>No comments yet.</p>
+        {% endfor %}
+    </section>
+{% endblock %}
